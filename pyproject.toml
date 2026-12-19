@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "faultline-mcp"
+version = "0.1.1"
+description = "Strictly read-only, provider-agnostic MCP server for automated incident triage and root-cause analysis"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Faultline Contributors" },
+]
+keywords = ["mcp", "observability", "incident-triage", "rca", "docker", "prometheus", "git"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Monitoring",
+]
+dependencies = [
+    "mcp>=1.2.0",
+    "pydantic>=2.7.0",
+    "docker>=7.0.0",
+    "gitpython>=3.1.0",
+    "httpx>=0.27.0",
+    "pyyaml>=6.0.0",
+]
+
+[project.optional-dependencies]
+k8s = ["kubernetes>=30.0.0"]
+github = ["PyGithub>=2.4.0"]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.6.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.6.0",
+]
+
+[project.scripts]
+faultline-mcp = "faultline_mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/faultline_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["evals"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "evals"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]

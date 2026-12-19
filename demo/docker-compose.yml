@@ -1,0 +1,28 @@
+services:
+  checkout-api:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: checkout-api
+    ports:
+      - "8000:8000"
+    mem_limit: 64m
+    environment:
+      APP_ENV: "production"
+      PORT: "8000"
+      LOG_LEVEL: "INFO"
+      DATABASE_URL: "postgresql://checkout:demo_db_password@db:5432/checkout"
+      STRIPE_API_KEY: "sk_test_demo_key_1234567890"
+      JWT_SECRET: "demo_jwt_secret_value_abcdef"
+      REQUIRE_WEBHOOK_SECRET: "${REQUIRE_WEBHOOK_SECRET:-false}"
+    restart: "${CHECKOUT_RESTART_POLICY:-no}"
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: faultline-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - checkout-api

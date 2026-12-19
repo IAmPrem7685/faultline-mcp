@@ -1,0 +1,39 @@
+# Example configuration for faultline-mcp
+# Copy to `faultline.yaml` in your repository root or pass via `--config`.
+
+# Path to the local Git repository (overridden by `--repo`)
+repo_path: "."
+
+# Optional Prometheus base URL (overridden by `--prom-url`)
+# When omitted or unreachable, faultline-mcp falls back to 1-minute log bucketing.
+prom_url: "http://localhost:9090"
+
+# Optional Docker daemon base URL (defaults to standard environment/socket)
+# docker_socket: "unix:///var/run/docker.sock"
+
+# Hard character cap on ReducedLogs.summary_text returned by docker://logs/{container}/tail
+max_log_chars: 4000
+
+# Default lookback windows
+log_tail_lines: 500
+log_since_mins: 30
+spike_window_mins: 30
+commit_window_hours: 24
+
+# Monorepo service-to-path mappings for commit correlation
+service_paths:
+  checkout-api:
+    - "services/checkout"
+    - "demo/app"
+  worker-pdf:
+    - "services/worker-pdf"
+
+# Optional service-name -> Docker container-name overrides
+# container_name_map:
+#   checkout-api: "demo-checkout-api-1"
+
+# Additional regex patterns appended to the default secret redactor
+redactor_patterns:
+  - "STRIPE_.*"
+  - "WEBHOOK_.*"
+  - "INTERNAL_SIGNING"
